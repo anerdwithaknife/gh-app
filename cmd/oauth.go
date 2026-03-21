@@ -59,7 +59,7 @@ This command will:
 
 		tokenChan := make(chan bool)
 
-		http.HandleFunc("/api/auth/callback/github", func(w http.ResponseWriter, r *http.Request) {
+		http.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
 			code := r.URL.Query().Get("code")
 			if code == "" {
 				http.Error(w, "Error: 'code' parameter not provided", http.StatusBadRequest)

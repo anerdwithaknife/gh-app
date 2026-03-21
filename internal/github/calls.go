@@ -30,7 +30,7 @@ func GetPrivateKey(privateKeyFile string) (string, error) {
 	return string(privateKey), nil
 }
 
-func GetAppInstallations(jwtToken string, appId int) ([]AppInstallation, error) {
+func GetAppInstallations(jwtToken string) ([]AppInstallation, error) {
 	ctx := context.Background()
 	client := NewGitHubClient(jwtToken)
 
@@ -42,14 +42,14 @@ func GetAppInstallations(jwtToken string, appId int) ([]AppInstallation, error) 
 	return appInstallations, nil
 }
 
-func GenerateAccessToken(jwtToken string, appId int, installationId string) (string, error) {
+func GenerateAccessToken(jwtToken string, appId int, installationId string) (*AppToken, error) {
 	ctx := context.Background()
 	client := NewGitHubClient(jwtToken)
 
 	var appToken AppToken
 	if err := client.Post(ctx, fmt.Sprintf("app/installations/%s/access_tokens", installationId), &appToken); err != nil {
-		return "", fmt.Errorf("error generating app token: %w", err)
+		return nil, fmt.Errorf("error generating app token: %w", err)
 	}
 
-	return appToken.Token, nil
+	return &appToken, nil
 }

@@ -41,7 +41,7 @@ The installation id can be used to generate an access token for the app.`,
 			log.Fatalf("Error generating JWT: %v", err)
 		}
 
-		installations, err := github.GetAppInstallations(jwtToken, app.AppID)
+		installations, err := github.GetAppInstallations(jwtToken)
 		if err != nil {
 			log.Fatalf("Error getting installations: %v", err)
 		}

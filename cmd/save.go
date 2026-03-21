@@ -78,4 +78,5 @@ func init() {
 	saveCmd.Flags().IntP("app-id", "a", 0, "When specifying the app id, no details are fetched from GitHub")
 
 	saveCmd.MarkFlagRequired("slug")
+	saveCmd.MarkFlagRequired("private-key")
 }

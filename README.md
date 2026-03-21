@@ -38,6 +38,10 @@ When setting the path via environment variable, the full path including the desi
 
 `gh app save -s <app slug> -p <private key path> [-a <application id>]`
 
+### Delete app
+
+`gh app delete -s <app slug>`
+
 ### Generate JWT token
 
 `gh app jwt -s <app slug>`
@@ -51,6 +55,10 @@ When setting the path via environment variable, the full path including the desi
 `gh app token -s <app slug> -i <installation id>`
 
 `gh app token -s <app slug> -o <org name>`
+
+To also print the token expiry timestamp:
+
+`gh app token -s <app slug> -i <installation id> --show-expiry`
 
 ### Initiate OAuth flow
 

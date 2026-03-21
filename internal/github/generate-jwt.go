@@ -13,9 +13,10 @@ func GenerateGithubAppJWT(appId int, privateKey string) (string, error) {
 		return "", fmt.Errorf("unable to parse private key: %w", err)
 	}
 
+	now := time.Now()
 	claims := jwt.MapClaims{
-		"iat": time.Now().Unix(),                       // Issued at: current time
-		"exp": time.Now().Add(10 * time.Minute).Unix(), // Expiry: 10 minutes from iat
+		"iat": now.Add(-60 * time.Second).Unix(),       // Issued at: 60s in the past to account for clock drift
+		"exp": now.Add(10 * time.Minute).Unix(),        // Expiry: 10 minutes from now
 		"iss": appId,                                   // GitHub App ID
 	}
 
