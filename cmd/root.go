@@ -1,8 +1,10 @@
 package cmd
 
 import (
+	"fmt"
 	"os"
 
+	"github.com/anerdwithaknife/gh-app/internal/tui"
 	"github.com/spf13/cobra"
 )
 
@@ -10,11 +12,18 @@ var rootCmd = &cobra.Command{
 	Use:   "gh-app",
 	Short: "Manage GitHub apps",
 	Long:  `Manage GitHub apps from the command line for convenient access.`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := tui.Start(); err != nil {
+			return fmt.Errorf("TUI error: %w", err)
+		}
+		return nil
+	},
 }
 
 func Execute() {
 	err := rootCmd.Execute()
 	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }

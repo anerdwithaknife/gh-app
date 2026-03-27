@@ -4,6 +4,7 @@ gh-app is a GitHub CLI extension that simplifies managing GitHub Apps by providi
 
 ## Features
 
+- **Interactive TUI** — run `gh app` with no arguments for a full-screen CRUD interface
 - Fetch app details to save along private key
 - List installations for app
 - Generate app JWT
@@ -18,6 +19,24 @@ Use `gh extension install` to install this extension:
 ```shell
 gh extension install github.com/anerdwithaknife/gh-app
 ```
+
+## Interactive TUI
+
+Run `gh app` with no subcommand to launch the interactive TUI:
+
+```shell
+gh app
+```
+
+The TUI lets you **list**, **add**, **edit**, and **delete** saved apps using keyboard navigation:
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` or `k` / `j` | Navigate apps |
+| `a` | Add a new app |
+| `e` | Edit selected app |
+| `d` | Delete selected app (with confirmation) |
+| `q` | Quit |
 
 ## Stored app credentials
 
