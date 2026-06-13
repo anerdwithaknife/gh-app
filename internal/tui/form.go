@@ -26,12 +26,12 @@ type formCancelMsg struct{}
 
 // appForm wraps a huh.Form for adding or editing an app.
 type appForm struct {
-	mode       formMode
-	form       *huh.Form
-	slug       string
-	appIDStr   string
-	privateKey string
-	clientID   string
+	mode         formMode
+	form         *huh.Form
+	slug         string
+	appIDStr     string
+	privateKey   string
+	clientID     string
 	clientSecret string
 }
 
@@ -186,67 +186,6 @@ func (f *appForm) save() tea.Cmd {
 func (f *appForm) View() string {
 	return f.form.View()
 }
-
-// ── Token input form ─────────────────────────────────────────────────────────
-
-type tokenFormDoneMsg struct {
-	installationID string
-	orgName        string
-}
-
-type tokenFormCancelMsg struct{}
-
-type tokenInputForm struct {
-	form           *huh.Form
-	installationID string
-	orgName        string
-}
-
-func newTokenInputForm() *tokenInputForm {
-	f := &tokenInputForm{}
-	f.form = huh.NewForm(
-		huh.NewGroup(
-			huh.NewInput().
-				Title("Installation ID").
-				Description("Leave blank to look up by org name instead.").
-				Value(&f.installationID),
-			huh.NewInput().
-				Title("Org Name").
-				Description("Leave blank if using an installation ID.").
-				Value(&f.orgName).
-				Validate(func(s string) error {
-					if strings.TrimSpace(f.installationID) == "" && strings.TrimSpace(s) == "" {
-						return fmt.Errorf("provide either an installation ID or an org name")
-					}
-					return nil
-				}),
-		),
-	)
-	return f
-}
-
-func (f *tokenInputForm) Init() tea.Cmd { return f.form.Init() }
-
-func (f *tokenInputForm) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	if k, ok := msg.(tea.KeyMsg); ok && k.String() == "esc" {
-		return f, func() tea.Msg { return tokenFormCancelMsg{} }
-	}
-	form, cmd := f.form.Update(msg)
-	if hf, ok := form.(*huh.Form); ok {
-		f.form = hf
-	}
-	if f.form.State == huh.StateCompleted {
-		id := strings.TrimSpace(f.installationID)
-		org := strings.TrimSpace(f.orgName)
-		return f, func() tea.Msg { return tokenFormDoneMsg{installationID: id, orgName: org} }
-	}
-	if f.form.State == huh.StateAborted {
-		return f, func() tea.Msg { return tokenFormCancelMsg{} }
-	}
-	return f, cmd
-}
-
-func (f *tokenInputForm) View() string { return f.form.View() }
 
 // ── OAuth port form ───────────────────────────────────────────────────────────
 
