@@ -97,7 +97,7 @@ func cmdGenerateToken(app *store.App, installationID, orgName string) tea.Cmd {
 
 // cmdRunOAuth starts the local OAuth callback server, opens the browser, and
 // waits for the authorization callback (5-minute timeout).
-func cmdRunOAuth(app *store.App, port int) tea.Cmd {
+func cmdRunOAuth(ctx context.Context, app *store.App, port int) tea.Cmd {
 	return func() tea.Msg {
 		resultChan := make(chan oauthResultMsg, 1)
 
@@ -173,6 +173,9 @@ func cmdRunOAuth(app *store.App, port int) tea.Cmd {
 		case result := <-resultChan:
 			shutdownServer(srv)
 			return result
+		case <-ctx.Done():
+			shutdownServer(srv)
+			return oauthResultMsg{err: fmt.Errorf("cancelled")}
 		case <-time.After(5 * time.Minute):
 			shutdownServer(srv)
 			return oauthResultMsg{err: fmt.Errorf("timed out waiting for OAuth callback")}
