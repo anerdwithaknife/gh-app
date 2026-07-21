@@ -4,11 +4,38 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
+	"strings"
 )
+
+// resolveToken returns a GitHub token for app-metadata lookups.
+//
+// It prefers the GH_TOKEN / GITHUB_TOKEN environment variables, then falls back
+// to `gh auth token`, which resolves the credential from gh's own store
+// (including the OS keyring). This makes the lookup work whether the user
+// exported a token or authenticated with `gh auth login`: gh does not inject
+// GH_TOKEN into an extension's environment.
+func resolveToken() (string, error) {
+	if t := strings.TrimSpace(os.Getenv("GH_TOKEN")); t != "" {
+		return t, nil
+	}
+	if t := strings.TrimSpace(os.Getenv("GITHUB_TOKEN")); t != "" {
+		return t, nil
+	}
+	if out, err := exec.Command("gh", "auth", "token").Output(); err == nil {
+		if t := strings.TrimSpace(string(out)); t != "" {
+			return t, nil
+		}
+	}
+	return "", fmt.Errorf("no GitHub token found: run `gh auth login` or set GH_TOKEN")
+}
 
 func GetAppDetails(slug string) (*AppDetails, error) {
 	ctx := context.Background()
-	token := os.Getenv("GH_TOKEN")
+	token, err := resolveToken()
+	if err != nil {
+		return nil, err
+	}
 	client := NewGitHubClient(token)
 
 	var appDetails AppDetails
