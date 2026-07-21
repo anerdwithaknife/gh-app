@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 )
 
@@ -15,9 +14,6 @@ type GitHubClient struct {
 }
 
 func NewGitHubClient(token string) *GitHubClient {
-	if token == "" {
-		log.Fatalf("token is not set (use GH_TOKEN env)")
-	}
 	return &GitHubClient{
 		BaseURL: "https://api.github.com/",
 		Token:   token,
